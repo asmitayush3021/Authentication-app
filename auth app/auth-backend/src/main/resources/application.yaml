@@ -1,21 +1,79 @@
 spring:
   application:
     name: auth-app-backend
-  profiles:
-    active: dev
 
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3309/auth_app}
+    username: ${DB_USERNAME:${MYSQL_USER:auth_user}}
+    password: ${DB_PASSWORD:${MYSQL_PASSWORD:}}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:local-development-client}
+            client-secret: ${GOOGLE_CLIENT_SECRET:local-development-secret}
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            scope: [email, profile, openid]
+
+          github:
+            client-id: ${GITHUB_CLIENT_ID:local-development-client}
+            client-secret: ${GITHUB_CLIENT_SECRET:local-development-secret}
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            scope: [user:email, read:user]
 
 server:
-  port: 8082
+  port: 8084
 
+security:
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: ${JWT_ISSUER:auth-app}
+    access-ttl-seconds: ${JWT_ACCESS_TTL_SECONDS:900}
+    refresh-ttl-seconds: ${JWT_REFRESH_TTL_SECONDS:604800}
+    refresh-token-cookie-name: ${JWT_REFRESH_COOKIE_NAME:refreshToken}
+    cookie-secure: ${JWT_COOKIE_SECURE:false}
+    cookie-http-only: ${JWT_COOKIE_HTTP_ONLY:true}
+    cookie-same-site: ${JWT_COOKIE_SAME_SITE:lax}
+    cookie-domain: ${JWT_COOKIE_DOMAIN:}
 
-#configurations
-#database configurations
+app:
+  cors:
+    front-end-url: ${FRONT_END_URL:http://localhost:5173}
 
-#mysql configurations
+  auth:
+    frontend:
+      success-redirect: ${FRONT_END_SUCCESS_REDIRECT:http://localhost:5173/oauth/success}
+      failure-redirect: ${FRONT_END_FAILURE_REDIRECT:http://localhost:5173/oauth/failure}
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
 
+  endpoint:
+    health:
+      show-details: always
 
-#email configurations
+  metrics:
+    tags:
+      application: auth-app-backend
 
-#oauth2 configurations
+monitoring:
+  username: ${MONITORING_USERNAME}
+  password: ${MONITORING_PASSWORD}

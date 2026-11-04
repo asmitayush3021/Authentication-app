@@ -16,7 +16,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-
+import io.jsonwebtoken.io.Decoders;
 @Service
 @Getter
 @Setter
@@ -33,11 +33,15 @@ public class JwtService {
             @Value("${security.jwt.refresh-ttl-seconds}") long refreshTtlSeconds,
             @Value("${security.jwt.issuer}") String issuer) {
 
-        if (secret == null || secret.length() < 64) {
-            throw new IllegalArgumentException("Invalid secret");
+        byte[] keyBytes = Decoders.BASE64.decode(secret);
+
+        if (keyBytes.length < 64) {
+            throw new IllegalArgumentException(
+                    "JWT secret must be at least 64 bytes for HS512"
+            );
         }
 
-        this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        this.key = Keys.hmacShaKeyFor(keyBytes);
         this.accessTtlSeconds = accessTtlSeconds;
         this.refreshTtlSeconds = refreshTtlSeconds;
         this.issuer = issuer;

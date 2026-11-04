@@ -11,10 +11,10 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 @OpenAPIDefinition(
         info = @Info(
-                title = "Auth Application build by Durgesh Tiwari.",
+                title = "Auth Application ",
                 description = "Generic auth app that can be used with any application.",
                 contact = @Contact(
-                        name = "Durgesh Kumar Tiwari",
+                        name = "Authentication Service API",
                         url = "https://www.substringtechnologies.com/",
                         email = "support@substringtechnologies.com"
                 ),
